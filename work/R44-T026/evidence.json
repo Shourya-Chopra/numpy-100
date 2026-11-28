@@ -1,0 +1,15 @@
+{
+  "python_version": "3.14.7 (v3.14.7:823f0323ee6, Aug  5 2026, 07:07:01) [Clang 21.0.0 (clang-2100.1.1.101)]",
+  "numpy_version": "2.5.5",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "source_file": "/Users/personal/Desktop/Snai/100_Numpy_exercises_with_solutions.md",
+  "published_code": "# A generator is a one-shot iterator: it yields each value of range(10)\n# exactly once, then it is exhausted and can never be reused.\ndef generate():\n    for x in range(10):\n        yield x\n\n# np.fromiter consumes the generator lazily, one item at a time.\n# - dtype=float converts each yielded Python int to a C double on the fly,\n#   so the result is a float64 array, not the original integer array [0..9].\n# - count=-1 means \"read until exhausted\" and sizes the array automatically.\n# Intermediate state: after consuming all 10 yields, shape is (10,).\ng = generate()\nZ = np.fromiter(g, dtype=float, count=-1)\nprint(Z)          # [0. 1. 2. 3. 4. 5. 6. 7. 8. 9.]\nprint(Z.shape)    # (10,)\n# The generator is now exhausted: a second read yields an empty sequence.\nprint(list(g))    # []\n# To preserve the integer dtype [0..9] use dtype=int instead:\nZi = np.fromiter(generate(), dtype=int, count=-1)\nprint(Zi, Zi.dtype)  # [0 1 2 3 4 5 6 7 8 9] int64\n",
+  "actual_output": "[0. 1. 2. 3. 4. 5. 6. 7. 8. 9.]\n(10,)\n[]\n[0 1 2 3 4 5 6 7 8 9] int64",
+  "assertions": [
+    "Z == [0. 1. 2. 3. 4. 5. 6. 7. 8. 9.]  PASS",
+    "Z.shape == (10,)                        PASS",
+    "exhausted generator yields []           PASS",
+    "integer variant produces [0..9] int64   PASS",
+    "wrong-result guard ([1..10]) fired      PASS"
+  ]
+}

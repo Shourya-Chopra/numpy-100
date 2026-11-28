@@ -369,11 +369,26 @@ print(Z)
 `hint: np.fromiter`
 
 ```python
+# A generator is a one-shot iterator: it yields each value of range(10)
+# exactly once, then it is exhausted and can never be reused.
 def generate():
     for x in range(10):
         yield x
-Z = np.fromiter(generate(),dtype=float,count=-1)
-print(Z)
+
+# np.fromiter consumes the generator lazily, one item at a time.
+# - dtype=float converts each yielded Python int to a C double on the fly,
+#   so the result is a float64 array, not the original integer array [0..9].
+# - count=-1 means "read until exhausted" and sizes the array automatically.
+# Intermediate state: after consuming all 10 yields, shape is (10,).
+g = generate()
+Z = np.fromiter(g, dtype=float, count=-1)
+print(Z)          # [0. 1. 2. 3. 4. 5. 6. 7. 8. 9.]
+print(Z.shape)    # (10,)
+# The generator is now exhausted: a second read yields an empty sequence.
+print(list(g))    # []
+# To preserve the integer dtype [0..9] use dtype=int instead:
+Zi = np.fromiter(generate(), dtype=int, count=-1)
+print(Zi, Zi.dtype)  # [0 1 2 3 4 5 6 7 8 9] int64
 ```
 #### 39. Create a vector of size 10 with values ranging from 0 to 1, both excluded (★★☆)
 `hint: np.linspace`
